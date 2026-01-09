@@ -1,0 +1,50 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Pantheon - RPG Chat</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="header">
+      <h1>⚔️ Pantheon ⚔️</h1>
+      <p>An ethereal companion for your narrative adventures</p>
+    </div>
+    
+    <div class="container">
+      <div class="history-panel">
+        <div class="history-title">Chat History</div>
+        <div id="historyList"></div>
+        <button class="clear-history" onclick="clearHistory()">Clear History</button>
+      </div>
+      
+      <div class="chat-area">
+        <div class="messages" id="messages"></div>
+        
+        <div class="input-area">
+          <div class="input-controls">
+            <input 
+              type="text" 
+              id="prompt" 
+              class="prompt-input" 
+              placeholder="What would you like to know, adventurer?" 
+              onkeypress="handleKeyPress(event)"
+            />
+            <input 
+              type="number" 
+              id="max" 
+              class="token-input" 
+              value="128" 
+              min="10" 
+              max="2000"
+            />
+          </div>
+          <button id="go" class="send-btn" onclick="gen()">Send</button>
+        </div>
+      </div>
+    </div>
+    
+    <script src="/client.js"></script>
+  </body>
+</html>

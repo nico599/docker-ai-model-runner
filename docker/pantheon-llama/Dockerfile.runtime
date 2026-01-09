@@ -1,0 +1,35 @@
+FROM debian:trixie-slim AS builder
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential git cmake curl wget ca-certificates libopenblas-dev libgomp1 \
+    libcurl4-openssl-dev pkg-config unzip ccache python3 python3-venv \
+ && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /opt
+
+# Clone and build llama.cpp
+RUN git clone --depth 1 https://github.com/ggerganov/llama.cpp.git /opt/llama.cpp \
+ && cd /opt/llama.cpp \
+ && cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+    -DLLAMA_NATIVE=ON \
+    -DLLAMA_AVX2=ON \
+    -DLLAMA_F16C=ON \
+ && cmake --build build -j"$(nproc)" \
+ && echo "Build complete. Verifying binary..." \
+ && ls -lh /opt/llama.cpp/build/bin/llama-cli || (echo "ERROR: Binary not found after build!" && find /opt/llama.cpp -name llama-cli -type f && exit 1)
+
+FROM debian:trixie-slim
+LABEL org.opencontainers.image.description="Pantheon runtime image (built llama.cpp)"
+
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+
+# Copy built binaries from builder stage
+COPY --from=builder /opt/llama.cpp /opt/llama.cpp
+
+WORKDIR /opt/llama.cpp
+
+# By default do nothing; use docker create + docker cp to extract artifacts from /opt/llama.cpp/build
+CMD ["/bin/true"]
